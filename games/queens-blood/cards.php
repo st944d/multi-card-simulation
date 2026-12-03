@@ -64,7 +64,7 @@ $cards = $stmt->fetchAll(PDO::FETCH_ASSOC);
     <h1>Queen's Blood - Card Collection</h1>
 
     <p>
-        <a href="../../queens-blood.php">Kembali</a>
+        <a href="index.php">Kembali ke Queen's Blood</a>
     </p>
 
     <p>Total kartu: <?= count($cards) ?></p>

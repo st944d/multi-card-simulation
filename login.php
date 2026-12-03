@@ -6,9 +6,9 @@ require_once __DIR__ . "/config/database.php";
 
 $error = "";
 
-// Jika sudah login, langsung ke dashboard
+// Jika sudah login, kembali ke lobby
 if (isset($_SESSION["user_id"])) {
-    header("Location: dashboard.php");
+    header("Location: index.php");
     exit;
 }
 
@@ -19,7 +19,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     if ($email === "" || $password === "") {
         $error = "Email dan password wajib diisi.";
     } else {
-        // Cari pengguna berdasarkan email
         $stmt = $pdo->prepare(
             "SELECT id, username, email, password
              FROM users
@@ -29,16 +28,14 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $stmt->execute([$email]);
         $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
-        // Periksa password
         if ($user && password_verify($password, $user["password"])) {
-            // Perbarui ID session untuk keamanan
             session_regenerate_id(true);
 
             $_SESSION["user_id"] = $user["id"];
             $_SESSION["username"] = $user["username"];
             $_SESSION["email"] = $user["email"];
 
-            header("Location: dashboard.php");
+            header("Location: index.php");
             exit;
         } else {
             $error = "Email atau password salah.";
@@ -52,37 +49,139 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="description" content="Login ke Multi Card Simulation dan jelajahi berbagai permainan kartu digital.">
+
     <title>Login - Multi Card Simulation</title>
+
+    <link rel="stylesheet" href="assets/css/style.css">
+    <script src="assets/js/main.js" defer></script>
 </head>
-<body>
 
-    <h1>Login</h1>
+<body class="auth-page">
 
-    <?php if (isset($_GET["registered"])): ?>
-        <p style="color: green;">
-            Registrasi berhasil. Silakan login.
-        </p>
-    <?php endif; ?>
+    <main class="auth-container">
 
-    <?php if ($error !== ""): ?>
-        <p style="color: red;">
-            <?= htmlspecialchars($error) ?>
-        </p>
-    <?php endif; ?>
+        <!-- BRANDING PANEL -->
+        <section class="auth-brand-panel">
 
-    <form method="POST">
-        <label>Email</label><br>
-        <input type="email" name="email" required>
-        <br><br>
+            <a href="index.php" class="brand auth-brand">
+                <span class="brand-icon">M</span>
+                <span>Multi Card <strong>Simulation</strong></span>
+            </a>
 
-        <label>Password</label><br>
-        <input type="password" name="password" required>
-        <br><br>
+            <div class="auth-brand-content">
+                <span class="eyebrow">WELCOME BACK, PLAYER</span>
 
-        <button type="submit">Login</button>
-    </form>
+                <h1>
+                    Your Next<br>
+                    <span>Move Awaits.</span>
+                </h1>
 
-    <p>Belum punya akun? <a href="register.php">Daftar</a></p>
+                <p>
+                    Return to your favorite card games,
+                    explore new challenges, and continue
+                    building your strategies.
+                </p>
+
+                <div class="auth-decoration">
+                    <span>♠</span>
+                    <span>♥</span>
+                    <span>♣</span>
+                    <span>♦</span>
+                </div>
+            </div>
+
+            <span class="auth-brand-footer">
+                ONE PLATFORM. MULTIPLE CARD GAMES.
+            </span>
+
+        </section>
+
+
+        <!-- LOGIN FORM -->
+        <section class="auth-form-panel">
+
+            <div class="auth-form-wrapper">
+
+                <a href="index.php" class="back-home">
+                    ← Back to Home
+                </a>
+
+                <div class="auth-heading">
+                    <span class="eyebrow">YOUR ACCOUNT</span>
+                    <h2>Welcome Back!</h2>
+                    <p>Enter your account details to continue.</p>
+                </div>
+
+                <?php if (isset($_GET["registered"])): ?>
+                    <div class="alert alert-success">
+                        <span>✓</span>
+                        Registrasi berhasil. Silakan login.
+                    </div>
+                <?php endif; ?>
+
+                <?php if ($error !== ""): ?>
+                    <div class="alert alert-error">
+                        <span>!</span>
+                        <?= htmlspecialchars($error) ?>
+                    </div>
+                <?php endif; ?>
+
+                <form method="POST" class="auth-form">
+
+                    <div class="form-group">
+                        <label for="email">Email Address</label>
+
+                        <input
+                            type="email"
+                            id="email"
+                            name="email"
+                            placeholder="name@example.com"
+                            value="<?= htmlspecialchars($_POST["email"] ?? "") ?>"
+                            autocomplete="email"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password">Password</label>
+
+                        <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            placeholder="Enter your password"
+                            autocomplete="current-password"
+                            required
+                        >
+                    </div>
+
+                    <button type="submit" class="btn btn-primary auth-submit">
+                        Login to Your Account
+                        <span>→</span>
+                    </button>
+
+                </form>
+
+                <p class="auth-switch">
+                    Don't have an account?
+                    <a href="register.php">Create an account</a>
+                </p>
+
+                <div class="auth-divider">
+                    <span>Multi Card Simulation</span>
+                </div>
+
+                <p class="auth-note">
+                    Discover. Strategize. Play.
+                </p>
+
+            </div>
+
+        </section>
+
+    </main>
 
 </body>
 </html>
